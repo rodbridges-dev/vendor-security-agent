@@ -1,0 +1,13 @@
+{
+  "hosting": {
+    "site": "rodbridges",
+    "public": "site",
+    "ignore": ["README.md", "**/.*"],
+    "headers": [
+      {
+        "source": "**",
+        "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
+      }
+    ]
+  }
+}

@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rod Bridges: AI agent showcase</title>
+  <meta name="description" content="An AI agent that checks vendor security, and the system that controls what it's allowed to do.">
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <nav>
+    <b>Rod Bridges</b>
+    <a href="#runs">Agent runs</a>
+    <a href="#built">How I built it</a>
+    <a href="#contact">Contact</a>
+  </nav>
+  <div class="hero">
+    <div>
+      <p class="intro">Senior software engineer building AI agents and backends</p>
+      <h1>I built an AI agent, and the system that controls <em>what it’s allowed to do.</em></h1>
+      <p>The agent checks a vendor’s security report against a company’s requirements and writes an assessment. It can’t use a tool on its own. Every call goes through Eric AI, a second system I built, which allows it or denies it.</p>
+      <a class="button" href="#runs">See two real runs</a>
+      <a class="button outline" href="#built">How I built it</a>
+    </div>
+
+    <svg viewBox="0 0 440 340" role="img" aria-label="The agent sends two tool calls to Eric AI. One passes through to the vendor documents. The other is stopped before it reaches the company requirements.">
+      <!-- The two paths: one passes through Eric AI, one stops -->
+      <g fill="none" stroke-width="4" stroke-linecap="round">
+        <path d="M104 150 C132 150 132 88 162 88 H286 M276 78 l11 10 l-11 10" stroke="#35c6c8"/>
+        <path d="M104 190 C132 190 132 252 162 252" stroke="#c62f2f"/>
+        <path d="M264 252 H290" stroke="#123f46" stroke-dasharray="2 9" opacity=".5"/>
+      </g>
+
+      <!-- Agent -->
+      <rect x="4" y="112" width="102" height="116" rx="14" fill="#fff" stroke="#c4dcdc" stroke-width="2"/>
+      <path d="M55 128 v10" stroke="#123f46" stroke-width="4"/>
+      <circle cx="55" cy="127" r="5" fill="#35c6c8"/>
+      <rect x="29" y="138" width="52" height="40" rx="10" fill="#123f46"/>
+      <circle cx="44" cy="158" r="5" fill="#35c6c8"/>
+      <circle cx="66" cy="158" r="5" fill="#35c6c8"/>
+      <text x="55" y="207">Agent</text>
+
+      <!-- Eric AI -->
+      <rect x="172" y="14" width="80" height="312" rx="16" fill="#0b2b30" stroke="#35c6c8" stroke-width="4"/>
+      <path d="M172 88 H252" stroke="#35c6c8" stroke-width="4"/>
+      <circle cx="212" cy="88" r="15" fill="#35c6c8"/>
+      <path d="M205 88 l5 6 l10 -12" fill="none" stroke="#0b2b30" stroke-width="4"/>
+      <image href="images/eric-icon.svg" x="194" y="126" width="36" height="36"/>
+      <text x="212" y="184" class="light">Eric AI</text>
+      <circle cx="172" cy="252" r="19" fill="#c62f2f" stroke="#fff" stroke-width="3"/>
+      <rect x="161" y="248" width="22" height="8" rx="1" fill="#fff"/>
+
+      <!-- Tools -->
+      <rect x="296" y="36" width="140" height="104" rx="14" fill="#fff" stroke="#c4dcdc" stroke-width="2"/>
+      <path d="M356 50 h14 l8 8 v20 h-22 z M362 64 h10 M362 70 h10" fill="none" stroke="#0e7c80" stroke-width="2.5"/>
+      <text x="366" y="103">Vendor</text>
+      <text x="366" y="123">documents</text>
+      <g>
+        <rect x="296" y="200" width="140" height="104" rx="14" fill="#fff" stroke="#8fb3b6" stroke-width="2" stroke-dasharray="6 6"/>
+        <path d="M358 230 v-5 a8 8 0 0 1 16 0 v5 M354 230 h24 v16 h-24 z" fill="none" stroke="#52666a" stroke-width="2.5"/>
+        <text x="366" y="269">Company</text>
+        <text x="366" y="289">requirements</text>
+      </g>
+    </svg>
+  </div>
+</header>
+
+<main>
+  <section id="runs">
+    <p class="label">The agent at work</p>
+    <h2>Two real runs, <em>step by step</em></h2>
+    <p>Runs 1 and 2 are recordings of the real agent, using a real model and the real Eric AI. The vendor, Acme Analytics, and its documents are made up.</p>
+
+    <h3>Run it yourself</h3>
+    <p>Start a real run on the same made-up vendor and watch each step arrive. You get 3 runs a day.</p>
+    <button class="button" id="run-button">Run the agent</button>
+    <p id="run-status" role="status"></p>
+    <div class="run" id="live-run" hidden></div>
+
+    <h3>Run 1: Eric AI allows both tools</h3>
+    <p>The agent reads the company’s requirements, reads the vendor’s report, and compares them.</p>
+    <div class="run" data-recording="allowed">Loading the recording…</div>
+
+    <h3>Run 2: access is removed while the agent is working</h3>
+    <p>The agent starts with the same two tools. Then I suspended the company requirements tool in Eric AI. It checks permission again on every call, so it caught the change, and the agent stopped instead of guessing at the requirements.</p>
+    <div class="run" data-recording="denied">Loading the recording…</div>
+  </section>
+
+  <section id="built" class="tint">
+    <h2>How I <em>built it</em></h2>
+    <div class="columns">
+      <div>
+        <h3>The agent</h3>
+        <ul>
+          <li>Python and FastAPI, with LangGraph running the agent’s loop.</li>
+          <li>Document search uses embeddings stored in PostgreSQL with pgvector.</li>
+          <li>The tools live on an MCP server, a standard way to offer tools to AI agents.</li>
+          <li>The agent gets at most 10 tool calls and skips exact repeats, so it can’t loop forever and run up a bill.</li>
+          <li>It only writes a report if both searches worked. The code checks this, not the model.</li>
+          <li>I scored two versions of the report prompt, with 10 runs each. The one I kept got 55 of 60 statuses right, and the earlier one got 52. Every miss said “Not supported” instead of “Cannot be determined”, never a false “Supported”.</li>
+          <li>If Eric AI can’t be reached, the agent tries up to three times, then returns a clear error.</li>
+          <li>It runs in Docker on Google Cloud Run, and deploys from GitHub Actions after the tests pass.</li>
+        </ul>
+        <a class="button" href="https://github.com/rodbridges-dev/vendor-security-agent">See the code on GitHub</a>
+      </div>
+      <div>
+        <h3>The control layer, Eric AI</h3>
+        <ul>
+          <li>The API key says which organization and department is asking.</li>
+          <li>A tool must be approved by an admin and assigned to that department before it can run.</li>
+          <li>Each call must match the input format the admin approved, even if the tool changes later.</li>
+          <li>Eric AI calls the tool with its own encrypted credential, so the agent never holds it.</li>
+          <li>Every decision is saved with its reason, whether it was allowed or denied.</li>
+          <li>Plain rules make the decision, not an AI model.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="band">
+      <img src="images/eric-logo.svg" alt="Eric AI" width="190" height="44">
+      <p><b>My other project</b> Eric AI is also a startup I’m building with a partner. It controls which tools a company’s AI agents can use.</p>
+      <a class="button" href="https://ericaicontrol.dev">Visit Eric AI</a>
+    </div>
+  </section>
+
+  <section>
+    <h2>What I’d <em>improve next</em></h2>
+    <ul class="cards">
+      <li><b>Test on more vendors.</b> My scores come from one made-up vendor. I want more examples, and a fix for the statuses the agent still gets wrong.</li>
+      <li><b>Check the values in each call.</b> Eric AI controls which tools a department can use. Next, it should also limit the values, such as refunds up to $500.</li>
+    </ul>
+  </section>
+</main>
+
+<footer id="contact">
+  <h2>Contact Rod Bridges</h2>
+  <p>The best way to reach me is a message on LinkedIn.</p>
+  <p><a href="https://www.linkedin.com/in/rod-bridges-nyc/">LinkedIn</a> &nbsp; <a href="https://github.com/rodbridges-dev">GitHub</a></p>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>

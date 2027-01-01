@@ -1,0 +1,71 @@
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: investigation-postgres
+    environment:
+      POSTGRES_DB: investigation_platform
+      POSTGRES_USER: investigation_app
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "5433:5432"
+    volumes:
+      - investigation_postgres_data:/var/lib/postgresql/data
+  
+  backend:
+    build:
+      context: ./backend
+    command: uv run --no-sync uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend/app:/app/app
+      - ./backend/demo:/app/demo
+    networks:
+      - default
+      - eric-showcase
+    environment:
+      DATABASE_URL: postgresql://investigation_runtime:${DATABASE_PASSWORD}@postgres:5432/investigation_platform
+      MIGRATION_DATABASE_URL: postgresql://investigation_migrator:${DATABASE_PASSWORD}@postgres:5432/investigation_platform
+      OPENAI_API_KEY: ${OPENAI_API_KEY}
+      ERIC_BASE_URL: ${ERIC_BASE_URL}
+      ERIC_API_KEY: ${ERIC_API_KEY}
+      SHOWCASE_API_KEY: ${SHOWCASE_API_KEY}
+      LIVE_DEMO: "on"
+    depends_on:
+      - postgres
+
+  mcp:
+    build:
+      context: ./backend
+    command:
+      - uv
+      - run
+      - --no-sync
+      - uvicorn
+      - app.mcp.main:app
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8001"
+      - --reload
+    ports:
+      - "8002:8001"
+    volumes:
+      - ./backend/app:/app/app
+    environment:
+      DATABASE_URL: postgresql://investigation_runtime:${DATABASE_PASSWORD}@postgres:5432/investigation_platform
+      OPENAI_API_KEY: ${OPENAI_API_KEY}
+      MCP_AUTH_TOKEN: ${MCP_AUTH_TOKEN}
+      MCP_ALLOWED_HOSTS: ${MCP_ALLOWED_HOSTS}
+    networks:
+      - default
+      - eric-showcase
+    depends_on:
+      - postgres
+
+volumes:
+  investigation_postgres_data:
+networks:
+  eric-showcase:
+    external: true

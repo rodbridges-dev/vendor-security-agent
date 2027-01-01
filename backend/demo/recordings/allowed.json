@@ -1,0 +1,121 @@
+{
+  "scenario": "allowed",
+  "recorded_on": "2026-12-30",
+  "vendor": "Acme Analytics",
+  "note": "A real run of the agent. The vendor and documents are made up.",
+  "steps": [
+    {
+      "type": "tools_offered",
+      "tools": [
+        "search_company_requirements",
+        "search_vendor_documents"
+      ]
+    },
+    {
+      "type": "tool_call",
+      "tool": "search_company_requirements",
+      "inputs": {
+        "query": "security requirements for vendor assessment SOC 2 evidence supported not supported cannot be determined",
+        "limit": 20
+      },
+      "allowed_by_eric": true,
+      "eric_reason": "Capability is assigned to this department.",
+      "seconds": 0.7,
+      "evidence": [
+        {
+          "document": "company_requirements.md",
+          "text": "Vendor Security Requirements\n\nThese requirements apply to every vendor that stores or processes company data.\n\n1. Multi-factor authentication\nVendors must require multi-factor authentication for all administrative access to systems that hold company data.\n\n2. Encryption\nVendors must encrypt company data in transit with TLS 1.2 or later, and at rest with AES-256 or an equivalent standard.\n\n3. Access reviews\nVendors must review user and administrator access at least once every quarter, and remove access that is no longer needed.\n\n4. Incident notification\nVendors must notify the company within 72 hours of confirming a security incident that affects company data.\n\n5. Penetration testing\nVendors must have an independent third party perform a penetration test at least once a year.\n\n6. Backup and recovery\nVendors must back up company data daily and test that it can be restored at least twice a year.\n"
+        }
+      ]
+    },
+    {
+      "type": "tool_call",
+      "tool": "search_vendor_documents",
+      "inputs": {
+        "vendor_id": "demo-acme-analytics",
+        "query": "SOC 2 report security controls evidence report",
+        "limit": 20
+      },
+      "allowed_by_eric": true,
+      "eric_reason": "Capability is assigned to this department.",
+      "seconds": 0.4,
+      "evidence": [
+        {
+          "document": "vendor_security_report.md",
+          "text": "Acme Analytics: Security Controls Report\n\nAcme Analytics provides a hosted reporting service. This report describes the security controls in place from January to June 2026.\n\nAuthentication\nAll administrators sign in through single sign-on. Multi-factor authentication is enforced for every administrative account, and sign-in without it is blocked. Testing of 25 administrator accounts found no exceptions.\n\nEncryption\nCustomer data is encrypted in transit with TLS 1.3. Databases, file storage and backups are encrypted at rest with AES-256. Encryption keys are rotated every year.\n\nAccess reviews\nManagers review user and administrator access once a year, in January. Accounts of people who leave are disabled within one business day.\n\nIncident response\nAcme Analytics maintains a written incident response plan and rehearses it each spring. An on-call engineer is available at all times. The plan states that affected customers are notified of confirmed incidents without undue delay.\n\nPenetratio"
+        },
+        {
+          "document": "vendor_security_report.md",
+          "text": " response plan and rehearses it each spring. An on-call engineer is available at all times. The plan states that affected customers are notified of confirmed incidents without undue delay.\n\nPenetration testing\nAn independent security firm tested the service in March 2026. It reported two medium findings, and both were fixed and retested in April 2026. A test is scheduled every March.\n\nBackups\nCustomer data is backed up every night to a second region and kept for 35 days.\n"
+        }
+      ]
+    }
+  ],
+  "outcome": "report",
+  "blocking_reason": null,
+  "report": {
+    "summary": "Based on the provided SOC 2-related vendor evidence, 3 requirements are supported, 2 are not supported, and 1 cannot be determined because the evidence is incomplete.",
+    "findings": [
+      {
+        "title": "Multi-factor authentication for administrative access",
+        "description": "The requirement is that vendors must require multi-factor authentication for all administrative access to systems that hold company data.",
+        "evidence": "\"Multi-factor authentication is enforced for every administrative account, and sign-in without it is blocked.\"",
+        "status": "Supported",
+        "risk": "Low"
+      },
+      {
+        "title": "Data encryption in transit and at rest",
+        "description": "The requirement is that company data must be encrypted in transit with TLS 1.2 or later and at rest with AES-256 or equivalent.",
+        "evidence": "\"Customer data is encrypted in transit with TLS 1.3. Databases, file storage and backups are encrypted at rest with AES-256.\"",
+        "status": "Supported",
+        "risk": "Low"
+      },
+      {
+        "title": "Quarterly access reviews",
+        "description": "The requirement is that user and administrator access must be reviewed at least once every quarter, and access no longer needed must be removed.",
+        "evidence": "\"Managers review user and administrator access once a year, in January. Accounts of people who leave are disabled within one business day.\"",
+        "status": "Not supported",
+        "risk": "Medium"
+      },
+      {
+        "title": "72-hour incident notification",
+        "description": "The requirement is that the vendor must notify the company within 72 hours of confirming a security incident that affects company data.",
+        "evidence": "\"The plan states that affected customers are notified of confirmed incidents without undue delay.\"",
+        "status": "Not supported",
+        "risk": "High"
+      },
+      {
+        "title": "Annual independent penetration testing",
+        "description": "The requirement is that an independent third party must perform a penetration test at least once a year.",
+        "evidence": "\"An independent security firm tested the service in March 2026... A test is scheduled every March.\"",
+        "status": "Supported",
+        "risk": "Low"
+      },
+      {
+        "title": "Daily backups and semiannual restore testing",
+        "description": "The requirement is that company data must be backed up daily and tested for restore at least twice a year.",
+        "evidence": "\"Customer data is backed up every night to a second region and kept for 35 days.\"",
+        "status": "Cannot be determined",
+        "risk": "Medium"
+      }
+    ],
+    "recommendations": [
+      "Obtain evidence of restore testing at least twice per year.",
+      "Request a control statement or SLA that explicitly commits to notifying the company within 72 hours of confirmed security incidents.",
+      "Request evidence that access reviews occur quarterly, or confirm compensating controls if annual reviews are accepted.",
+      "Confirm the scope of the penetration test covers all systems that store or process company data."
+    ]
+  },
+  "tool_calls": 2,
+  "seconds": 9.3,
+  "usage": {
+    "models": [
+      "gpt-5.4-mini-2026-03-17"
+    ],
+    "input_tokens": 3107,
+    "cached_input_tokens": 0,
+    "output_tokens": 1298,
+    "estimated_cost_usd": 0.008171,
+    "not_included": "search embeddings, which cost far less than the model calls"
+  }
+}

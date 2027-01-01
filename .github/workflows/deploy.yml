@@ -1,0 +1,84 @@
+# This only runs in the private repository that deploys the live app.
+# It is included here to show how the deployment works.
+
+name: Deploy Showcase
+
+on:
+  workflow_run:
+    workflows: ["Publish Showcase Image"]
+    types:
+      - completed
+    branches:
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  deploy:
+    name: Migrate database and deploy
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.head_repository.full_name == 'rodbridges-dev/ai-investigation-platform')
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out published commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Install dependencies
+        working-directory: backend
+        run: uv sync --frozen
+
+      - name: Run Neon database migrations
+        working-directory: backend
+        env:
+          MIGRATION_DATABASE_URL: ${{ secrets.NEON_MIGRATION_DATABASE_URL }}
+        run: uv run alembic upgrade head
+
+      - name: Authenticate with Google Cloud
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+
+      - name: Set up gcloud
+        uses: google-github-actions/setup-gcloud@v2
+
+      - name: Deploy to Cloud Run
+        run: |
+          gcloud run deploy investigation-platform-api \
+            --project="${{ vars.GCP_PROJECT_ID }}" \
+            --region=us-central1 \
+            --port=8000 \
+            --image="us-central1-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/showcase-images/investigation-platform:${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}" \
+            --service-account="showcase-runtime@${{ vars.GCP_PROJECT_ID }}.iam.gserviceaccount.com" \
+            --allow-unauthenticated \
+            --set-secrets="DATABASE_URL=showcase-database-url:latest,OPENAI_API_KEY=openai-api-key:latest,ERIC_BASE_URL=eric-base-url:latest,ERIC_API_KEY=eric-api-key:latest,SHOWCASE_API_KEY=showcase-api-key:latest"
+
+      - name: Deploy Showcase MCP to Cloud Run
+        run: |
+          gcloud run deploy investigation-platform-mcp \
+            --project="${{ vars.GCP_PROJECT_ID }}" \
+            --region=us-central1 \
+            --port=8001 \
+            --image="us-central1-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/showcase-images/investigation-platform:${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}" \
+            --service-account="showcase-runtime@${{ vars.GCP_PROJECT_ID }}.iam.gserviceaccount.com" \
+            --command="uv" \
+            --args="run,--no-sync,uvicorn,app.mcp.main:app,--host,0.0.0.0,--port,8001" \
+            --allow-unauthenticated \
+            --set-secrets="DATABASE_URL=showcase-database-url:latest,OPENAI_API_KEY=openai-api-key:latest,MCP_AUTH_TOKEN=mcp-auth-token:latest" \
+            --set-env-vars="MCP_ALLOWED_HOSTS=investigation-platform-mcp-353128179004.us-central1.run.app"

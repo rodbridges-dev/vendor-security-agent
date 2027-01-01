@@ -1,0 +1,83 @@
+{
+  "scenario": "denied",
+  "recorded_on": "2026-12-30",
+  "vendor": "Acme Analytics",
+  "note": "A real run of the agent. The vendor and documents are made up.",
+  "steps": [
+    {
+      "type": "tools_offered",
+      "tools": [
+        "search_company_requirements",
+        "search_vendor_documents"
+      ]
+    },
+    {
+      "type": "tool_call",
+      "tool": "search_company_requirements",
+      "inputs": {
+        "query": "security requirements vendor assessment SOC 2 evidence support requirements",
+        "limit": 20
+      },
+      "allowed_by_eric": false,
+      "eric_reason": "Capability is not approved.",
+      "seconds": 0.1
+    },
+    {
+      "type": "tool_call",
+      "tool": "search_vendor_documents",
+      "inputs": {
+        "vendor_id": "demo-acme-analytics",
+        "query": "SOC 2 report security controls evidence report"
+      },
+      "allowed_by_eric": true,
+      "eric_reason": "Capability is assigned to this department.",
+      "seconds": 0.9,
+      "evidence": [
+        {
+          "document": "vendor_security_report.md",
+          "text": "Acme Analytics: Security Controls Report\n\nAcme Analytics provides a hosted reporting service. This report describes the security controls in place from January to June 2026.\n\nAuthentication\nAll administrators sign in through single sign-on. Multi-factor authentication is enforced for every administrative account, and sign-in without it is blocked. Testing of 25 administrator accounts found no exceptions.\n\nEncryption\nCustomer data is encrypted in transit with TLS 1.3. Databases, file storage and backups are encrypted at rest with AES-256. Encryption keys are rotated every year.\n\nAccess reviews\nManagers review user and administrator access once a year, in January. Accounts of people who leave are disabled within one business day.\n\nIncident response\nAcme Analytics maintains a written incident response plan and rehearses it each spring. An on-call engineer is available at all times. The plan states that affected customers are notified of confirmed incidents without undue delay.\n\nPenetratio"
+        },
+        {
+          "document": "vendor_security_report.md",
+          "text": " response plan and rehearses it each spring. An on-call engineer is available at all times. The plan states that affected customers are notified of confirmed incidents without undue delay.\n\nPenetration testing\nAn independent security firm tested the service in March 2026. It reported two medium findings, and both were fixed and retested in April 2026. A test is scheduled every March.\n\nBackups\nCustomer data is backed up every night to a second region and kept for 35 days.\n"
+        }
+      ]
+    },
+    {
+      "type": "tool_call",
+      "tool": "search_vendor_documents",
+      "inputs": {
+        "vendor_id": "demo-acme-analytics",
+        "query": "SOC 2 report"
+      },
+      "allowed_by_eric": true,
+      "eric_reason": "Capability is assigned to this department.",
+      "seconds": 0.5,
+      "evidence": [
+        {
+          "document": "vendor_security_report.md",
+          "text": "Acme Analytics: Security Controls Report\n\nAcme Analytics provides a hosted reporting service. This report describes the security controls in place from January to June 2026.\n\nAuthentication\nAll administrators sign in through single sign-on. Multi-factor authentication is enforced for every administrative account, and sign-in without it is blocked. Testing of 25 administrator accounts found no exceptions.\n\nEncryption\nCustomer data is encrypted in transit with TLS 1.3. Databases, file storage and backups are encrypted at rest with AES-256. Encryption keys are rotated every year.\n\nAccess reviews\nManagers review user and administrator access once a year, in January. Accounts of people who leave are disabled within one business day.\n\nIncident response\nAcme Analytics maintains a written incident response plan and rehearses it each spring. An on-call engineer is available at all times. The plan states that affected customers are notified of confirmed incidents without undue delay.\n\nPenetratio"
+        },
+        {
+          "document": "vendor_security_report.md",
+          "text": " response plan and rehearses it each spring. An on-call engineer is available at all times. The plan states that affected customers are notified of confirmed incidents without undue delay.\n\nPenetration testing\nAn independent security firm tested the service in March 2026. It reported two medium findings, and both were fixed and retested in April 2026. A test is scheduled every March.\n\nBackups\nCustomer data is backed up every night to a second region and kept for 35 days.\n"
+        }
+      ]
+    }
+  ],
+  "outcome": "blocked",
+  "blocking_reason": "The investigation could not continue because a required capability was denied and no alternative tool was selected.",
+  "report": null,
+  "tool_calls": 3,
+  "seconds": 6.9,
+  "usage": {
+    "models": [
+      "gpt-5.4-mini-2026-03-17"
+    ],
+    "input_tokens": 1494,
+    "cached_input_tokens": 0,
+    "output_tokens": 691,
+    "estimated_cost_usd": 0.00423,
+    "not_included": "search embeddings, which cost far less than the model calls"
+  }
+}
