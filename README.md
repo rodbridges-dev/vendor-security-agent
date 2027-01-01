@@ -2,7 +2,7 @@
 
 An AI agent that checks a vendor's security report against a company's requirements and writes an assessment, with evidence for each finding.
 
-**[Try it live](https://rodbridges.web.app)**: press "Run the agent" and watch each step.
+**[Try it live](https://rodbridges.com)**: press "Run the agent" and watch each step.
 
 The agent can't use a tool on its own. Every call goes through Eric AI, a separate system I built that allows or denies it. Here I removed access to one tool while the agent was working:
 

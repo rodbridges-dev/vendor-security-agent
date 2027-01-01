@@ -24,6 +24,7 @@ RUNS_PER_VISITOR = 3
 RUNS_PER_DAY = 20
 
 PAGE_ADDRESSES = [
+    "https://rodbridges.com",
     "https://rodbridges.web.app",
     "https://rodbridges.firebaseapp.com",
     "http://localhost:4000",

@@ -116,5 +116,6 @@ def test_only_our_page_may_read_the_answer(quick_runs):
         response = client.post("/api/v1/demo/run", headers={"Origin": page})
         return response.headers.get("access-control-allow-origin")
 
+    assert allowed_origin("https://rodbridges.com") == "https://rodbridges.com"
     assert allowed_origin("https://rodbridges.web.app") == "https://rodbridges.web.app"
     assert allowed_origin("https://example.com") is None
